@@ -205,6 +205,9 @@ private struct Status {
             case .tooManySheets: (scene, detail) = (.tooManySheets, text("Send one photo at a time"))
             default: (scene, detail, action) = (.refused, text("Details are in Debug"), .openDebug)
             }
+        case _ where server.printingSince != nil:
+            (scene, title) = (.printing(since: server.printingSince!), text("The PoGo is printing…"))
+            detail = text("The photo comes out in less than a minute")
         case _ where server.testMode:
             (scene, title, detail) = (.test, text("Ready, test mode"), text("Photos are saved on this Mac"))
         default:

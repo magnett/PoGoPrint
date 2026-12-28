@@ -52,6 +52,7 @@ private struct MenuIcon: View {
         case .failed: return "error"
         default:
             if server.last?.result.isProblem == true { return "error" }
+            if server.printingSince != nil { return "sending" }
             return server.testMode ? "test" : "idle"
         }
     }

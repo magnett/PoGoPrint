@@ -16,6 +16,10 @@ final class PrinterServer: ObservableObject {
     @Published private(set) var last: Entry?
     /// Everything since the app opened, newest first, shown in the Debug window.
     @Published private(set) var log: [Entry] = []
+    /// When the last photo was sent, while the paper is probably still coming out.
+    @Published private(set) var printingSince: Date?
+    /// The PoGo does not say when it is done, so this is an estimate.
+    static let paperTime: TimeInterval = 40
     @Published private(set) var isChecking = false
     @Published private(set) var isSearching = false
     /// Filled when there is more than one PoGo and the user has to choose.
@@ -131,6 +135,7 @@ final class PrinterServer: ObservableObject {
             if line.contains("] Running command") {
                 state = .printing
                 last = nil
+                printingSince = nil
             } else if let range = line.range(of: "Command - INFO: ") ?? line.range(of: "Command - ERROR: ") {
                 let job = String(line.dropFirst(5).prefix { $0.isNumber })
                 record(job, JobResult(message: String(line[range.upperBound...])))
@@ -140,7 +145,18 @@ final class PrinterServer: ObservableObject {
         }
     }
 
+    private func showPaperComingOut() {
+        let start = Date()
+        printingSince = start
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(Self.paperTime * 1_000_000_000))
+            // A newer photo has its own time.
+            if printingSince == start { printingSince = nil }
+        }
+    }
+
     private func record(_ job: String, _ result: JobResult) {
+        if result == .sent { showPaperComingOut() }
         let entry = Entry(job: job, result: result)
         last = entry
         log.insert(entry, at: 0)

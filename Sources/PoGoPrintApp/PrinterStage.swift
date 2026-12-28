@@ -2,7 +2,10 @@ import SwiftUI
 
 /// The picture at the top of the panel: the PoGo itself, showing what it is doing.
 struct PrinterStage: View {
-    enum Scene { case ready, test, sending, checking, noAnswer, refused, tooManySheets, stopped }
+    enum Scene: Equatable {
+        case printing(since: Date)
+        case ready, test, sending, checking, noAnswer, refused, tooManySheets, stopped
+    }
 
     let scene: Scene
     @Environment(\.colorScheme) private var colorScheme
@@ -16,8 +19,8 @@ struct PrinterStage: View {
     /// How far the photo is out. Decoration, not real progress.
     private var photoOffset: CGFloat {
         switch scene {
-        case .sending: return 34
-        case .refused: return 16
+        case .printing: return 34
+        case .sending, .refused: return 16
         case .ready, .checking: return 8
         default: return 0
         }
@@ -29,10 +32,17 @@ struct PrinterStage: View {
             if scene == .test {
                 Canvas(renderer: drawOutline)
             } else {
-                Canvas(renderer: drawPhoto)
-                    .opacity(isUnreachable || scene == .tooManySheets ? 0 : 1)
-                    .offset(y: photoOffset)
-                    .animation(scene == .sending && !reduceMotion ? .easeOut(duration: 3) : nil, value: photoOffset)
+                if case .printing(let start) = scene, !reduceMotion {
+                    TimelineView(.periodic(from: start, by: 0.1)) { context in
+                        let progress = min(1, max(0, context.date.timeIntervalSince(start) / PrinterServer.paperTime))
+                        Canvas(renderer: drawPhoto).offset(y: 16 + (photoOffset - 16) * progress)
+                    }
+                } else {
+                    Canvas(renderer: drawPhoto)
+                        .opacity(isUnreachable || scene == .tooManySheets ? 0 : 1)
+                        .offset(y: photoOffset)
+                        .animation(scene == .sending && !reduceMotion ? .easeOut(duration: 3) : nil, value: photoOffset)
+                }
                 Canvas(renderer: drawPrinter).opacity(isUnreachable ? 0.45 : 1)
                 if scene == .checking { Canvas(renderer: drawWaves) }
                 if hasProblem { Canvas(renderer: drawBadge) }

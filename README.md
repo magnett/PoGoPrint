@@ -16,13 +16,8 @@ iPhones cannot, and a Mac does not list it as a printer. This menu bar app turns
 
 ## Install
 
-There is no download yet, so build it. You need Xcode or its command line tools.
-
-```
-git clone https://github.com/magnett/PoGoPrint.git
-cd PoGoPrint
-./make-app --install
-```
+Download [PoGo-Print.zip](https://github.com/magnett/PoGoPrint/releases/latest/download/PoGo-Print.zip), open it and
+move PoGo Print to your Applications folder. It is notarized by Apple.
 
 Then:
 
@@ -50,6 +45,14 @@ To remove it, quit the app, delete it, and run `lpadmin -x PoGo`.
 
 The app runs `ippeveprinter`, the IPP printer that comes with macOS. For each job it calls `pogo`, a small tool that
 turns the page into a 600x900 baseline JPEG of up to 300 KB and sends it with Bluetooth's OBEX Object Push.
+To build it yourself, you need Xcode or its command line tools:
+
+```
+git clone https://github.com/magnett/PoGoPrint.git
+cd PoGoPrint
+./make-app --install
+```
+
 You can also use the tool by itself:
 
 ```

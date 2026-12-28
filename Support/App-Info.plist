@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>dev.proios.pogoprint</string>
+    <key>CFBundleName</key><string>PoGo Print</string>
+    <key>CFBundleDisplayName</key><string>PoGo Print</string>
+    <key>CFBundleExecutable</key><string>PoGoPrintApp</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Sends photos to the Polaroid PoGo printer.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Lets other devices on your network print to the PoGo, if you turn it on.</string>
+    <key>NSBonjourServices</key><array><string>_ipp._tcp</string><string>_ipps._tcp</string></array>
+</dict>
+</plist>

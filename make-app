@@ -1,0 +1,28 @@
+#!/bin/sh
+# Builds "build/PoGo Print.app". With --install, also copies it to /Applications.
+# Signed for this Mac only, unless SIGN_IDENTITY names a certificate. UNIVERSAL=1 also builds for Intel Macs.
+set -e
+cd "$(dirname "$0")"
+if [ -n "$UNIVERSAL" ]; then set -- "$1" --arch arm64 --arch x86_64; else set -- "$1"; fi
+install="$1"; shift
+swift build -c release "$@"
+bin=$(swift build -c release "$@" --show-bin-path)
+app="build/PoGo Print.app"
+rm -rf "$app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp "$bin/PoGoPrintApp" "$bin/pogo" "$app/Contents/MacOS/"
+cp Support/App-Info.plist "$app/Contents/Info.plist"
+cp -R Support/pogo.conf Support/en.lproj Support/el.lproj Support/Icons/menubar-*.svg "$app/Contents/Resources/"
+if [ ! Support/Icons/appicon.svg -ot build/AppIcon.icns ] || [ ! Support/make-icon.swift -ot build/AppIcon.icns ]; then
+    swift Support/make-icon.swift Support/Icons/appicon.svg build/AppIcon.iconset
+    iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
+fi
+cp build/AppIcon.icns "$app/Contents/Resources/"
+if [ -n "$SIGN_IDENTITY" ]; then set -- --options runtime --timestamp; fi
+codesign --force --sign "${SIGN_IDENTITY:--}" "$@" "$app/Contents/MacOS/pogo"
+codesign --force --sign "${SIGN_IDENTITY:--}" "$@" "$app"
+if [ "$install" = "--install" ]; then
+    rm -rf "/Applications/PoGo Print.app"
+    cp -R "$app" /Applications/
+    echo "Installed in /Applications"
+fi

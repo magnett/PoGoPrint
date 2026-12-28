@@ -1,0 +1,16 @@
+#!/bin/sh
+# Builds "build/PoGo-Print.zip" for other Macs: universal, signed with Developer ID, notarized by Apple.
+# Needs SIGN_IDENTITY, and a notarytool keychain profile named in NOTARY_PROFILE.
+set -e
+cd "$(dirname "$0")"
+: "${SIGN_IDENTITY:?names no certificate}" "${NOTARY_PROFILE:?names no notarytool profile}"
+export SIGN_IDENTITY
+UNIVERSAL=1 ./make-app
+app="build/PoGo Print.app" zip="build/PoGo-Print.zip"
+rm -f "$zip"
+ditto -c -k --keepParent "$app" "$zip"
+xcrun notarytool submit "$zip" --keychain-profile "$NOTARY_PROFILE" --wait
+xcrun stapler staple "$app"
+rm "$zip"
+ditto -c -k --keepParent "$app" "$zip"
+spctl --assess --type execute -v "$app"

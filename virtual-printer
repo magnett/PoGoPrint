@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs "Polaroid PoGo" as a virtual IPP printer until Ctrl-C.
+#   ./virtual-printer          test mode: saves the JPEGs in out/, uses no paper
+#   ./virtual-printer --live   sends jobs to the PoGo, USES PAPER
+# It is not announced on the network. Extra ippeveprinter options can follow.
+cd "$(dirname "$0")" || exit 1
+POGO_LIVE=0
+if [ "$1" = "--live" ]; then POGO_LIVE=1; shift; fi
+export POGO_LIVE
+export POGO_OUT="${POGO_OUT:-$PWD/out}"
+[ -x .build/release/pogo ] || swift build -c release || exit 1
+[ "$POGO_LIVE" = 1 ] && echo "LIVE: jobs will use paper" || echo "Test mode: saving to $POGO_OUT"
+exec ippeveprinter -r off -p "${POGO_PORT:-8631}" -n localhost \
+    -a Support/pogo.conf \
+    -c "$PWD/.build/release/pogo" -v "$@" "Polaroid PoGo"
